@@ -3,10 +3,16 @@
 import os
 from pathlib import Path
 
+import os
+from pathlib import Path
+from decouple import config
+
+BASE_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-your-super-secret-key-here-change-me-in-production!' # <--- IMPORTANT: Change this!
+
+SECRET_KEY = config('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True # Set to False for production
@@ -92,6 +98,9 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = False # Set to True if using HTTPS
 
-MISTRAL_API_KEY = "opz1xH6M8wYYXf8V280Y6ewBbc27GDlz"
-# ML Service URL (add this custom setting)
-ML_SERVICE_URL = 'http://localhost:5000/predict' # Assuming your ML service runs on port 5000
+DEBUG = config('DEBUG', default=False, cast=bool)
+
+
+
+MISTRAL_API_KEY = config('MISTRAL_API_KEY')
+ML_SERVICE_URL = config('ML_SERVICE_URL')
