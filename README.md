@@ -21,10 +21,8 @@
 ---
 
 ## 1. Project Overview
-
-This project is an AI-powered Fake News Detection Platform designed to combat misinformation by analyzing news article text and predicting whether it's "fake" or "real." Users can submit articles, view their analysis history, and track personal statistics.
-
-Initially conceived with a Java backend, the project pivoted to a Python-based Django backend due to development complexities and tight deadlines, while retaining a separate Python ML microservice. The frontend is a simple HTML/CSS/JavaScript single-page application.
+COVID-19 Fake News Detection API 🦠📰
+A machine learning-powered REST API that detects fake news related to COVID-19 using advanced NLP techniques and ensemble modeling. Built with Flask, scikit-learn, and optimized for real-world deployment.
 
 ## 2. Features
 
@@ -35,7 +33,22 @@ Initially conceived with a Java backend, the project pivoted to a Python-based D
 *   **User Statistics:** Track total analyses, and counts of fake and real detections.
 *   **System Health Check:** Monitor the status of both the Django backend and the ML service.
 *   **Responsive UI:** A clean, modern, and responsive user interface built with plain HTML, CSS, and JavaScript.
+🚀 Features
+Smart Dataset Discovery: Automatically processes CSV and Excel files
+Advanced Text Processing: COVID-19 specific preprocessing with stemming and n-gram analysis
+Ensemble Model: Combines Logistic Regression and Random Forest for better accuracy
+COVID-19 Specialized: Detects medical, conspiracy, and misinformation terms
+Production Ready: CORS enabled, error handling, model persistence
+Confidence Scoring: Provides prediction confidence and recommendations
+Multi-format Support: Works with CSV, XLSX, and XLS files
 
+📊 Model Performance
+
+Accuracy: 74.6% on test set
+Cross-validation: 75.97% ± 3.98%
+Training Data: 2,695+ samples
+Feature Engineering: TF-IDF with 1-3 grams (15,000 features)
+Balanced Dataset: Handles both fake and real news effectively
 ## 3. Tech Stack
 
 The project is built with a decoupled architecture, utilizing different technologies for each component:
@@ -75,5 +88,7 @@ Activate its virtual environment.
 Run: python manage.py runserver 8080
 Confirm it starts on http://127.0.0.1:8080.
 Access the Frontend: Open your web browser and navigate to: http://localhost:8080/
+
+
 
 
