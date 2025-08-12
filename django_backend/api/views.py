@@ -12,6 +12,8 @@ from django.db import IntegrityError
 from django.contrib.auth.models import User # Make sure User is imported
 from django.shortcuts import render
 
+from mistralai import Mistral
+
 def index_page_view(request):
     """
     Renders the main index.html file.
@@ -102,9 +104,66 @@ def me_view(request):
         return success_response('User not authenticated.', {'authenticated': False})
 
 # --- News Analysis Views ---
+def get_chatbot_response(article_text):
+    """
+    Get contextual information about the news article from Mistral AI using direct HTTP
+    """
+    try:
+        url = "https://api.mistral.ai/v1/chat/completions"
+        
+        headers = {
+            "Authorization": f"Bearer {settings.MISTRAL_API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        prompt = f"""
+        Analyze this news article and provide helpful context:
+        
+        "{article_text}"
+        
+        Please provide:
+        1. A brief analysis of the topic and also tell if it's real or fake news
+        2. Key facts to verify
+        3. Related verified sources or similar news (if any)
+        4. Red flags to watch for in this type of news
+        
+        Keep your response informative but concise.
+        """
+        
+        payload = {
+            "model": "mistral-small",
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are a helpful fact-checking assistant that provides context and verification guidance for news articles."
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            "max_tokens": 400,
+            "temperature": 0.7
+        }
+        
+        response = requests.post(url, json=payload, headers=headers, timeout=30)
+        response.raise_for_status()
+        
+        data = response.json()
+        return {
+            "success": True,
+            "response": data["choices"][0]["message"]["content"].strip()
+        }
+        
+    except Exception as e:
+        return {
+            "success": False,
+            "error": f"Chatbot service unavailable: {str(e)}"
+        }
 
 @csrf_exempt
 # REMOVE: @login_required(raise_exception=True)
+@csrf_exempt
 def analyze_news_view(request):
     if request.method == 'POST':
         # Manual authentication check for API
@@ -118,29 +177,48 @@ def analyze_news_view(request):
             if not article_text or len(article_text) < 10:
                 return error_response('Article text must be at least 10 characters long.', status=400)
 
-            # Call ML Service
+            # 1. Call ML Service (your existing code)
             ml_service_url = settings.ML_SERVICE_URL
             try:
                 ml_response = requests.post(ml_service_url, json={'text': article_text})
-                ml_response.raise_for_status() # Raise HTTPError for bad responses (4xx or 5xx)
+                ml_response.raise_for_status()
                 ml_data = ml_response.json()
 
                 if ml_data.get('success'):
                     prediction = ml_data['prediction']
                     confidence = ml_data['confidence']
 
-                    # Save analysis to history
+                    # 2. NEW: Get chatbot response
+                    chatbot_result = get_chatbot_response(article_text)
+
+                    # 3. Save analysis to history
                     analysis = NewsAnalysis.objects.create(
                         user=request.user,
                         text=article_text,
                         prediction=prediction,
                         confidence=confidence
                     )
-                    return success_response('Analysis complete.', {'result': {
-                        'prediction': analysis.prediction,
-                        'confidence': analysis.confidence,
-                        'id': analysis.id
-                    }})
+                    
+                    # 4. Return combined results
+                    response_data = {
+                        'result': {
+                            'prediction': analysis.prediction,
+                            'confidence': analysis.confidence,
+                            'id': analysis.id
+                        }
+                    }
+                    
+                    # Add chatbot response if successful
+                    if chatbot_result['success']:
+                        response_data['chatbot'] = {
+                            'response': chatbot_result['response']
+                        }
+                    else:
+                        response_data['chatbot'] = {
+                            'error': chatbot_result['error']
+                        }
+                    
+                    return success_response('Analysis complete.', response_data)
                 else:
                     return error_response(ml_data.get('error', 'ML service returned an error.'), status=ml_response.status_code)
 
@@ -154,7 +232,6 @@ def analyze_news_view(request):
         except json.JSONDecodeError:
             return error_response('Invalid JSON.', status=400)
         except Exception as e:
-            # Catch other unexpected errors
             return error_response(f'An unexpected error occurred: {str(e)}', status=500)
     return error_response('Only POST requests are allowed for analysis.', status=405)
 

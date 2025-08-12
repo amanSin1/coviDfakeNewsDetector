@@ -92,5 +92,6 @@ CSRF_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SECURE = False # Set to True if using HTTPS
 
+MISTRAL_API_KEY = "opz1xH6M8wYYXf8V280Y6ewBbc27GDlz"
 # ML Service URL (add this custom setting)
 ML_SERVICE_URL = 'http://localhost:5000/predict' # Assuming your ML service runs on port 5000
