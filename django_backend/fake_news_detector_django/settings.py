@@ -104,3 +104,6 @@ DEBUG = config('DEBUG', default=False, cast=bool)
 
 MISTRAL_API_KEY = config('MISTRAL_API_KEY')
 ML_SERVICE_URL = config('ML_SERVICE_URL')
+# Add this to your settings.py
+SERPAPI_KEY = config('SERPAPI_KEY')
+#OPENAI_API_KEY = config('OPENAI_API_KEY')

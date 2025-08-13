@@ -683,7 +683,7 @@
             }
         }
 
-        function displayAnalysisResult(result, chatbotData = null) {
+    function displayAnalysisResult(result, chatbotData = null) {
     const resultDiv = document.getElementById('analysisResult');
     const prediction = result.prediction;
     const confidence = result.confidence;
@@ -698,6 +698,38 @@
     let chatbotHTML = '';
     if (chatbotData) {
         if (chatbotData.response) {
+            // Build sources HTML if available
+            let sourcesHTML = '';
+            if (chatbotData.sources && chatbotData.sources.length > 0) {
+                sourcesHTML = `
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(0,0,0,0.1);">
+                        <h5 style="margin: 0 0 10px 0; color: #4a5568; font-size: 14px;">📰 Related Current Sources:</h5>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                `;
+                
+                chatbotData.sources.forEach((source, index) => {
+                    sourcesHTML += `
+                        <div style="background: rgba(102, 126, 234, 0.05); padding: 10px; border-radius: 6px; border-left: 3px solid #667eea;">
+                            <div style="font-weight: 500; color: #2d3748; font-size: 13px; margin-bottom: 4px;">
+                                ${index + 1}. ${source.source}
+                            </div>
+                            <div style="color: #4a5568; font-size: 12px; margin-bottom: 6px; line-height: 1.4;">
+                                ${source.title}
+                            </div>
+                            <a href="${source.url}" target="_blank" rel="noopener noreferrer" 
+                               style="color: #667eea; font-size: 11px; text-decoration: none;">
+                                🔗 Read Full Article
+                            </a>
+                        </div>
+                    `;
+                });
+                
+                sourcesHTML += `
+                        </div>
+                    </div>
+                `;
+            }
+
             chatbotHTML = `
                 <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid rgba(0,0,0,0.1);">
                     <div style="display: flex; align-items: center; margin-bottom: 15px;">
@@ -711,6 +743,7 @@
                                border-left: 4px solid #667eea; line-height: 1.6; color: #2d3748;">
                         ${chatbotData.response.replace(/\n/g, '<br>')}
                     </div>
+                    ${sourcesHTML}
                 </div>
             `;
         } else if (chatbotData.error) {
